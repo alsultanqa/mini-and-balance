@@ -1,0 +1,3258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+
+  
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mini Bank – Family Wallet Demo</title>
+  <style>
+/* ---------------------------------------
+   PERFECT MODAL FOR MINIBANK
+---------------------------------------- */
+/* ---------------------------------------
+   MiniBank Modal • GLASS PRO
+---------------------------------------- */
+.modal {
+  position: fixed !important;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 999999;
+
+  /* خلفية داكنة مع Blur */
+  background: radial-gradient(circle at top, rgba(0, 180, 255, 0.12), transparent 55%),
+              radial-gradient(circle at bottom, rgba(139, 92, 246, 0.18), transparent 55%),
+              rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(18px);
+}
+
+.modal.hidden {
+  display: none !important;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 520px;
+  padding: 28px 26px 24px;
+  border-radius: 20px;
+
+  /* Glass card */
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.92));
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.9),
+    0 0 0 1px rgba(15, 23, 42, 0.7);
+
+  position: relative;
+  overflow: hidden;
+  animation: modalPopIn 0.25s ease-out;
+}
+
+/* لمسة Glow خفيفة داخل الكارد */
+.modal-dialog::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.15), transparent 55%),
+    radial-gradient(circle at 100% 100%, rgba(129, 140, 248, 0.2), transparent 55%);
+  opacity: 0.6;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* عنوان + سطر فرعي */
+.modal-dialog h2 {
+  position: relative;
+  z-index: 1;
+  color: #e5f0ff;
+  margin-bottom: 6px;
+  font-size: 22px;
+  letter-spacing: 0.03em;
+}
+
+.modal-dialog p {
+  position: relative;
+  z-index: 1;
+  color: #94a3b8;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+/* الحقول */
+.modal-dialog label {
+  position: relative;
+  z-index: 1;
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+.modal-dialog input,
+.modal-dialog select {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 11px 13px;
+  margin-top: 6px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.96));
+  color: #e5e7eb;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.modal-dialog input:focus,
+.modal-dialog select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5), 0 0 20px rgba(56, 189, 248, 0.25);
+}
+
+/* ملاحظة صغيرة تحت حقل IBAN */
+.modal-dialog small.muted {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: -6px;
+  margin-bottom: 12px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* الأزرار */
+.modal-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.modal-actions .btn {
+  padding: 9px 20px;
+  font-size: 14px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+/* Cancel */
+.modal-actions .btn.secondary {
+  background: rgba(15, 23, 42, 0.9);
+  color: #e5e7eb;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+}
+
+.modal-actions .btn.secondary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.8);
+}
+
+/* Confirm */
+.modal-actions .btn.primary {
+  background: linear-gradient(135deg, #0ea5e9, #22c55e);
+  color: white;
+  box-shadow: 0 10px 25px rgba(56, 189, 248, 0.4);
+}
+
+.modal-actions .btn.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(56, 189, 248, 0.55);
+}
+
+.modal.hidden {
+  display: none !important;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 480px;
+  background: #0f1625;
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.45);
+  border: 1px solid rgba(255,255,255,0.08);
+  animation: fadeInScale 0.25s ease;
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-dialog h2 {
+  color: #fff;
+  margin-bottom: 12px;
+  font-size: 24px;
+}
+
+.modal-dialog p {
+  color: #cdd7e3;
+  margin-bottom: 18px;
+}
+
+.modal-dialog label {
+  color: #a0b4cc;
+  font-size: 14px;
+}
+
+.modal-dialog input,
+.modal-dialog select {
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 6px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  border: 1px solid #223145;
+  background: #0a111d;
+  color: #fff;
+  font-size: 15px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.modal-actions .btn {
+  padding: 10px 22px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: #00aaff;
+  border-radius: 12px;
+}
+
+.btn.secondary {
+  background: #38475b;
+  border-radius: 12px;
+}
+
+
+
+.bc-p2p-card {
+  margin-bottom: 1.5rem;
+}
+
+.bc-p2p-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bc-p2p-sub {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin-top: 0.25rem;
+}
+
+.bc-p2p-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.bc-p2p-panel {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.bc-p2p-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.bc-p2p-row-right {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+.bc-p2p-label {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.bc-p2p-input {
+  border-radius: 0.5rem;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  padding: 0.45rem 0.6rem;
+  background: rgba(15, 23, 42, 0.7);
+  color: #e5e7eb;
+}
+
+.bc-p2p-input:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.bc-p2p-result {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgba(148, 163, 184, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.bc-p2p-result-title {
+  font-size: 0.85rem;
+}
+
+.bc-p2p-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1rem;
+}
+
+.bc-p2p-qr {
+  width: 160px;
+  height: 160px;
+  border-radius: 0.75rem;
+  background: #020617;
+}
+
+.bc-p2p-status {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.bc-hidden {
+  display: none !important;
+}
+
+/* ===========================
+   MiniBank V11 – Theme Palette
+   =========================== */
+
+/* ==== BalanceChain Transfer (MiniBank style) ==== */
+
+.bc-transfer-panel {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: radial-gradient(circle at top left, rgba(56,189,248,0.16), rgba(15,23,42,0.96));
+  border: 1px solid rgba(56,189,248,0.32);
+  box-shadow: 0 14px 40px rgba(15,23,42,0.7);
+}
+
+.bc-transfer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bc-transfer-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  opacity: .9;
+}
+
+.bc-transfer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 12px;
+  align-items: flex-end;
+}
+
+.bc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bc-label {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.bc-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.bc-transfer-result {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(148,163,184,0.3);
+}
+
+.bc-result-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+#bcQrCanvas {
+  border-radius: 12px;
+  background: #020617;
+  padding: 6px;
+  max-width: 160px;
+  max-height: 160px;
+}
+
+.bc-hint {
+  margin-top: 6px;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+/* زر صغير */
+.btn.ghost.small {
+  padding: 3px 10px;
+  font-size: 11px;
+}
+
+/* إخفاء/إظهار بدون لمس .hidden العامة */
+.bc-hidden {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .bc-transfer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .bc-transfer-grid {
+    grid-template-columns: 1fr;
+  }
+  .bc-actions {
+    justify-content: stretch;
+  }
+  .bc-actions .btn {
+    width: 100%;
+  }
+}
+
+
+/* --- BalanceChain Serial Twin Card --- */
+.bc-card {
+  margin-top: 16px;
+  border-radius: 18px;
+  padding: 16px 18px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(129, 140, 248, 0.12));
+  border: 1px solid rgba(94, 234, 212, 0.2);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.7);
+}
+
+.bc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.bc-card-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.bc-subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.bc-status-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(94, 234, 212, 0.4);
+}
+
+.bc-card-body {
+  margin-top: 8px;
+}
+
+.bc-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.bc-metric .bc-label {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.bc-metric .bc-value {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bc-footer-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bc-footnote {
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.bc-card.disabled {
+  opacity: 0.55;
+}
+
+/* small screens */
+@media (max-width: 640px) {
+  .bc-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+:root {
+  --bg: #0f172a;
+  --bg-panel: #1e293b;
+  --bg-card: #0b1220;
+  --ink: #e2e8f0;
+  --ink-muted: #94a3b8;
+  --primary: #38bdf8;
+  --primary-soft: rgba(56,189,248,.25);
+  --line: rgba(148,163,184,.35);
+  --shadow-strong: rgba(0,0,0,.45);
+  --shadow-soft: rgba(0,0,0,.25);
+}
+
+:root[data-theme="light"] {
+  --bg: #f8fafc;
+  --bg-panel: #ffffff;
+  --bg-card: #f1f5f9;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --primary: #0284c7;
+  --primary-soft: rgba(2,132,199,.16);
+  --line: rgba(15,23,42,.12);
+  --shadow-strong: rgba(0,0,0,.15);
+  --shadow-soft: rgba(0,0,0,.08);
+}
+
+
+    :root{
+      --bg:#020617;
+      --panel:#02081e;
+      --panel-soft:#02081e;
+      --border:rgba(148,163,184,.35);
+      --accent:#22c1ee;
+      --accent-soft:rgba(34,193,238,.18);
+      --ink:#e5f0ff;
+      --ink-soft:#cbd5f5;
+      --danger:#fb7185;
+      --ok:#22c55e;
+    }
+
+      .data-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: 10px;
+    flex-wrap: wrap;
+  }
+
+  .data-tools .data-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    opacity: 0.85;
+  }
+
+  .data-tools .data-btn:hover {
+    opacity: 1;
+    transform: translateY(-0.5px);
+  }
+
+
+    /* Light theme overrides */
+    :root[data-theme="light"]{
+      --bg:#e5edf7;
+      --panel:#ffffff;
+      --panel-soft:#f9fafb;
+      --border:rgba(148,163,184,.35);
+      --ink:#020617;
+      --ink-soft:#64748b;
+    }
+    :root[data-theme="light"] body.owner-mode{
+      background:radial-gradient(1400px 800px at 10% -10%,#e0f2fe 0,#e5edf7 55%);
+      color:var(--ink);
+    }
+    :root[data-theme="light"] body.member-mode{
+      background:radial-gradient(1400px 800px at 10% -10%,#f5d0fe 0,#e5edf7 55%);
+      color:var(--ink);
+    }
+    :root[data-theme="light"] header{
+      background:rgba(241,245,249,.96);
+      border-bottom:1px solid rgba(148,163,184,.4);
+    }
+    :root[data-theme="light"] .ticker-row span{
+      background:rgba(226,232,240,.98);
+    }
+    :root[data-theme="light"] .card{
+      background:radial-gradient(120% 220% at 0 0,#e5edf7,#ffffff);
+      box-shadow:0 18px 40px rgba(15,23,42,.08);
+    }
+    :root[data-theme="light"] .card-soft{
+      background:linear-gradient(145deg,#f9fafb,#ffffff);
+      box-shadow:0 16px 30px rgba(15,23,42,.1);
+    }
+    :root[data-theme="light"] .mono{
+      color:#0f172a;
+    }
+
+    body.owner-mode{
+      background:radial-gradient(1400px 800px at 10% -10%,#1d2a5a 0,#020617 55%);
+      color:var(--ink);
+    }
+    body.member-mode{
+      background:radial-gradient(1400px 800px at 10% -10%,#4b1d5a 0,#020617 55%);
+      color:var(--ink);
+    }
+
+    *{box-sizing:border-box;}
+
+    /* منع سكروول أفقي وضبط الارتفاع لكل الشاشات */
+    html,body{
+      margin:0;
+      padding:0;
+      height:100%;
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--ink);
+      min-height:100vh;
+      background:var(--bg);
+    }
+    a{color:var(--accent);text-decoration:none;}
+    a:hover{text-decoration:underline;}
+
+    .app-shell{
+      max-width:1200px;
+      margin:0 auto;
+      padding:16px 16px 32px;
+    }
+
+    header{
+      position:sticky;top:0;z-index:20;
+      background:rgba(2,6,23,.96);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid rgba(148,163,184,.35);
+    }
+    .header-inner{
+      max-width:1200px;
+      margin:0 auto;
+      padding:10px 18px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .brand{
+      font-weight:800;
+      letter-spacing:.08em;
+      font-size:13px;
+      text-transform:uppercase;
+      background:linear-gradient(120deg,#e2e8f0,#38bdf8);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .brand-dot{
+      width:8px;height:8px;border-radius:999px;
+      background:radial-gradient(circle at 30% 30%,#f9fafb,#38bdf8);
+      box-shadow:0 0 10px rgba(56,189,248,.9);
+    }
+    .badge-beta{
+      font-size:10px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.4);
+      background:rgba(15,23,42,.85);
+      color:var(--ink-soft);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+    }
+    :root[data-theme="light"] .badge-beta{
+      background:rgba(226,232,240,.95);
+      color:#0f172a;
+    }
+    .header-spacer{flex:1;}
+    #status{
+      font-size:12px;
+      color:var(--ink-soft);
+      margin-top:4px;
+    }
+
+    .ticker-row{
+      max-width:1200px;
+      margin:0 auto;
+      padding:4px 18px 10px;
+      display:flex;
+      gap:6px;
+      align-items:center;
+      justify-content:space-between;
+      font-size:11px;
+      color:#9ca3af;
+      flex-wrap:wrap;
+    }
+    .ticker-row span{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:3px 8px;
+      border-radius:999px;
+      background:rgba(15,23,42,.9);
+    }
+    .ticker-row .dot{
+      width:6px;height:6px;border-radius:999px;background:#22c55e;
+    }
+
+    .card, .card-soft{
+      border-radius:18px;
+      border:1px solid rgba(148,163,184,.45);
+      background:radial-gradient(120% 220% at 0 0,rgba(148,163,184,.12) 0,rgba(15,23,42,.96) 40%,rgba(15,23,42,.98) 100%);
+      padding:16px 18px;
+      box-shadow:0 18px 60px rgba(15,23,42,.85);
+      backdrop-filter:blur(22px);
+      transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .2s ease;
+    }
+    .card-soft{
+      background:linear-gradient(145deg,rgba(15,23,42,.94),rgba(15,23,42,.99));
+      box-shadow:0 16px 40px rgba(15,23,42,.85);
+    }
+    .card + .card, .card-soft + .card-soft{margin-top:12px;}
+    .card:hover, .card-soft:hover{
+      transform:translateY(-2px);
+      border-color:var(--accent);
+      box-shadow:0 22px 55px rgba(15,23,42,.95);
+    }
+
+    
+
+/* ================================================
+   MiniBank V11 – HERO Wallet Card (Dark + Light)
+   ================================================ */
+
+.card-soft:has(#balance) {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 20px 22px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  box-shadow: 0 25px 50px var(--shadow-strong);
+}
+
+/* Background Glow */
+.card-soft:has(#balance)::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  background:
+    radial-gradient(circle at 0% 0%, var(--primary-soft), transparent 58%),
+    radial-gradient(circle at 90% 10%, rgba(129,140,248,.22), transparent 58%);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+/* كل عناصر الكرت فوق الخلفية */
+.card-soft:has(#balance) > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* عنوان الكرت */
+.card-soft:has(#balance) h3,
+.card-soft:has(#balance) .muted-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* إعدادات العملة */
+.card-soft:has(#balance) #currencySelector {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  outline: none;
+}
+
+/* صف العنوان */
+.card-soft:has(#balance) .header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+/* رقم الرصيد */
+.card-soft:has(#balance) #balance {
+  margin-top: 4px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  background: linear-gradient(120deg, var(--ink), var(--primary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Label فوق الرصيد */
+.card-soft:has(#balance) #balance::before {
+  content: "Available Balance";
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+/* on hold */
+.card-soft:has(#balance) #hold {
+  margin-top: 8px !important;
+  font-size: 13px !important;
+  color: var(--ink-muted);
+}
+
+/* صف الأزرار */
+.card-soft:has(#balance) #hold + .btn-row {
+  margin-top: 18px !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.card-soft:has(#balance) #hold + .btn-row button {
+  flex: 1 1 140px;
+  justify-content: center;
+}
+
+/* موبايل */
+@media (max-width: 640px) {
+  .card-soft:has(#balance) {
+    padding: 16px 16px 20px;
+  }
+  .card-soft:has(#balance) #balance {
+    font-size: 26px;
+  }
+  .card-soft:has(#balance) #hold + .btn-row button {
+    flex: 1 1 calc(50% - 6px);
+  }
+}
+
+/* ============================================
+   MiniBank V11 – IBAN Card (Premium)
+   ============================================ */
+
+.iban-card{
+  position:relative;
+  overflow:hidden;
+  padding:20px;
+  border-radius:20px;
+  background:var(--bg-card);
+  border:1px solid var(--line);
+  box-shadow:0 22px 40px var(--shadow-soft);
+}
+
+/* Glow الخلفية */
+.iban-card::before{
+  content:"";
+  position:absolute;
+  inset:-40%;
+  background:
+    radial-gradient(circle at 0% 0%, var(--primary-soft), transparent 55%),
+    radial-gradient(circle at 100% 20%, rgba(129,140,248,.22), transparent 60%);
+  opacity:.9;
+  pointer-events:none;
+}
+.iban-card > *{
+  position:relative;
+  z-index:2;
+}
+
+/* عنوان + Copy */
+.iban-header-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+.iban-header-row h3{
+  margin:0;
+  font-size:13px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--ink-muted);
+}
+.btn-iban-copy{
+  padding:4px 10px;
+  font-size:11px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.06);
+  color:var(--ink);
+  cursor:pointer;
+  transition:.2s;
+}
+.btn-iban-copy:hover{
+  background:var(--primary-soft);
+}
+
+/* رقم الـ IBAN */
+.iban-number{
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:.08em;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px dashed var(--line);
+  margin-bottom:10px;
+  color:var(--ink);
+  background:rgba(255,255,255,.03);
+}
+
+/* كود البنك */
+.iban-bank-code{
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:12px;
+  color:var(--primary);
+}
+
+/* الميتاداتا */
+.iban-meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.iban-meta .tag{
+  padding:4px 10px;
+  border-radius:10px;
+  font-size:11px;
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--line);
+  color:var(--ink-muted);
+}
+
+/* QR code box */
+.iban-qr-box{
+  margin-top:6px;
+  padding:12px;
+  background:rgba(255,255,255,.04);
+  border-radius:12px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line);
+}
+.iban-qr-box canvas{
+  width:140px;
+  height:140px;
+}
+
+
+    h1,h2,h3{
+      margin:0 0 8px;
+      font-weight:600;
+      letter-spacing:.02em;
+    }
+    h1{font-size:24px;}
+    h2{font-size:19px;}
+    h3{font-size:16px;}
+
+    .muted{
+      color:var(--ink-soft);
+      font-size:12px;
+    }
+    .mono{
+      font-family:ui-monospace,Menlo,Consolas,monospace;
+      font-size:12px;
+      color:#e5e7eb;
+      white-space:pre-wrap;
+      word-break:break-word;
+    }
+
+    .btn-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:10px;
+    }
+
+    .btn{
+      border-radius:999px;
+      border:1px solid transparent;
+      padding:7px 14px;
+      font-size:13px;
+      font-weight:500;
+      color:#0b1220;
+      background:linear-gradient(135deg,#38bdf8,#0ea5e9);
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      box-shadow:0 10px 30px rgba(56,189,248,.35);
+      transition:transform .12s ease, box-shadow .12s ease, background .12s ease, opacity .12s ease;
+    }
+    .btn:hover{
+      transform:translateY(-1px);
+      box-shadow:0 14px 40px rgba(56,189,248,.45);
+    }
+    .btn:active{
+      transform:translateY(0);
+      box-shadow:0 6px 18px rgba(15,23,42,.9);
+    }
+
+    /* ثيم فاتح – تصحيح ألوان الأزرار الثانوية (السوداء) */
+    :root[data-theme="light"] .btn.secondary{
+      background:#020617;
+      color:#f9fafb;
+      border-color:rgba(15,23,42,.85);
+    }
+    :root[data-theme="light"] .btn.secondary:hover{
+      background:#020617;
+      opacity:0.9;
+    }
+
+    .btn.secondary{
+      background:rgba(15,23,42,1);
+      color:var(--ink);
+      border-color:rgba(148,163,184,.6);
+      box-shadow:none;
+    }
+    .btn.secondary:hover{
+      background:rgba(15,23,42,.96);
+      border-color:var(--accent);
+    }
+    .btn.ghost{
+      background:transparent;
+      border-color:rgba(148,163,184,.4);
+      color:var(--ink-soft);
+      box-shadow:none;
+    }
+    .btn.ghost:hover{
+      background:rgba(15,23,42,.92);
+      color:var(--ink);
+    }
+    .btn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      box-shadow:none;
+      transform:none;
+    }
+
+    .tabs{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      margin-top:18px;
+      margin-bottom:14px;
+      padding:4px;
+      border-radius:999px;
+      background:rgba(15,23,42,.85);
+      border:1px solid rgba(148,163,184,.4);
+      overflow-x:auto;                 /* مهم للموبايل */
+      -webkit-overflow-scrolling:touch;
+    }
+    :root[data-theme="light"] .tabs{
+      background:rgba(226,232,240,.95);
+      border-color:rgba(148,163,184,.6);
+    }
+    .tab{
+      border-radius:999px;
+      border:none;
+      padding:6px 14px;
+      font-size:12px;
+      text-transform:capitalize;
+      color:var(--ink-soft);
+      background:transparent;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      transition:background .14s ease, color .14s ease, transform .12s ease;
+      white-space:nowrap;              /* منع كسر النص داخل التاب */
+    }
+    .tab::before{
+      font-size:13px;
+      opacity:.9;
+    }
+    .tab[data-tab="dashboard"]::before{content:"🏠";}
+    .tab[data-tab="family"]::before{content:"👨‍👩‍👧";}
+    .tab[data-tab="ai"]::before{content:"🧠";}
+    .tab[data-tab="profile"]::before{content:"⚙️";}
+    .tab.active{
+      background:radial-gradient(circle at 0 0,rgba(148,163,184,.4),rgba(15,23,42,.95));
+      color:var(--ink);
+      transform:translateY(-1px);
+    }
+    :root[data-theme="light"] .tab.active{
+      background:radial-gradient(circle at 0 0,#ffffff,#cbd5f5);
+      color:#0f172a;
+    }
+    .tab:hover:not(.active){
+      background:rgba(15,23,42,.9);
+      color:var(--ink);
+    }
+    :root[data-theme="light"] .tab:hover:not(.active){
+      background:rgba(226,232,240,1);
+      color:#0f172a;
+    }
+
+    .tab-panel{
+      display:none;
+      margin-top:4px;
+    }
+    .tab-panel:not(.hidden){display:block;}
+    .fade-tab{
+      animation:fadeIn .2s ease-out;
+    }
+    @keyframes fadeIn{
+      from{opacity:0;transform:translateY(4px);}
+      to{opacity:1;transform:translateY(0);}
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px;
+    }
+    .grid-3{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;
+    }
+/* ===== MiniBank – Wallet KPIs (refined) ===== */
+.kpi-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:10px;
+  margin:14px 2px 4px;
+}
+
+.kpi-card{
+  position:relative;
+  padding:10px 14px 12px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:radial-gradient(circle at 0% 0%,
+    var(--primary-soft),
+    transparent 55%
+  ),
+  linear-gradient(135deg,
+    rgba(15,23,42,.96),
+    rgba(15,23,42,.90)
+  );
+  box-shadow:0 10px 22px var(--shadow-soft);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+:root[data-theme="light"] .kpi-card{
+  background:radial-gradient(circle at 0% 0%,
+    var(--primary-soft),
+    transparent 55%
+  ),
+  linear-gradient(135deg,
+    #f9fafb,
+    #e5f3fb
+  );
+}
+
+/* نخفّف الـ glow */
+.kpi-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,
+    rgba(148,163,184,.18),
+    transparent 40%,
+    rgba(148,163,184,.12) 70%,
+    transparent 100%
+  );
+  opacity:.5;
+  pointer-events:none;
+}
+
+.kpi-card > *{
+  position:relative;
+  z-index:1;
+}
+
+/* العنوان الصغير */
+.kpi-label{
+  font-size:10px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-muted);
+}
+
+/* القيمة الرئيسية */
+.kpi-value{
+  margin-top:4px;
+  font-size:17px;
+  font-weight:600;
+  color:var(--ink);
+}
+
+/* الوصف */
+.kpi-sub{
+  margin-top:3px;
+  font-size:11px;
+  line-height:1.4;
+  color:var(--ink-muted);
+}
+
+/* ألوان النت */
+.kpi-positive{
+  color:#22c55e;
+}
+.kpi-negative{
+  color:#fb923c;
+}
+
+/* إخفاء الصف بالكامل عند عدم وجود بيانات */
+.kpi-row--hidden{
+  display:none;
+}
+
+/* موبايل – كل كرت سطر لوحده */
+@media (max-width:640px){
+  .kpi-row{
+    grid-template-columns:1fr;
+    margin-top:12px;
+  }
+}
+
+/* على الشاشات الواسعة جداً – خليها ٤ كروت في صف واحد */
+@media (min-width: 1200px){
+  .kpi-row{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+    margin-top:14px; /* تقدر تزغرها لو حاب تقلل الفراغ تحت المحفظة */
+  }
+}
+
+
+/* موبايل */
+@media (max-width:640px){
+  .kpi-row{
+    margin-top:14px;
+  }
+  .kpi-card{
+    flex:1 1 100%;
+  }
+}
+
+/* خلي صف الـ KPIs يمتد على العمودين بالكامل داخل grid-2 */
+.grid-2 > #walletKpiRow{
+  grid-column:1 / -1;
+}
+
+
+
+    @media(max-width:860px){
+      .grid-2,.grid-3{grid-template-columns:minmax(0,1fr);}
+    }
+
+    .pill-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.55);
+      background:rgba(15,23,42,.9);
+      font-size:11px;
+      color:var(--ink-soft);
+      white-space:nowrap;
+    }
+    :root[data-theme="light"] .chip{
+      background:#eef2ff;
+      color:#1f2937;
+      border-color:rgba(148,163,184,.6);
+    }
+
+    .iban-val{
+      font-family:ui-monospace,Menlo,Consolas,monospace;
+      font-size:12px;
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px dashed rgba(148,163,184,.45);
+      background:rgba(15,23,42,.9);
+      margin-top:4px;
+      word-break:break-all;
+    }
+    :root[data-theme="light"] .iban-val{
+      background:#f9fafb;
+    }
+
+    .balance-val{
+      font-size:30px;
+      font-weight:700;
+      letter-spacing:.03em;
+      color:#f9fafb;
+    }
+    :root[data-theme="light"] .balance-val{
+      color:#020617;
+    }
+    .balance-pulse{
+      animation:pulse 250ms ease-out;
+    }
+    @keyframes pulse{
+      0%{transform:scale(1);text-shadow:none;}
+      50%{transform:scale(1.03);text-shadow:0 0 18px rgba(56,189,248,.9);}
+      100%{transform:scale(1);text-shadow:none;}
+    }
+
+    .tx-list{
+      margin-top:10px;
+      max-height:min(260px,55vh);  /* يتكيف مع ارتفاع الشاشة */
+      overflow:auto;
+      padding-right:4px;
+    }
+    .tx-item{
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px solid rgba(30,64,175,.5);
+      background:radial-gradient(circle at 0 0,rgba(30,64,175,.7),rgba(15,23,42,.96));
+      margin-bottom:6px;
+      box-shadow:0 8px 28px rgba(15,23,42,.8);
+    }
+    .tx-item:last-child{margin-bottom:0;}
+    .tx-item .tx-head{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      align-items:center;
+      font-size:13px;
+    }
+    .tx-type{font-weight:600;}
+    .badge{
+      font-size:10px;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.5);
+      background:rgba(15,23,42,.9);
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    :root[data-theme="light"] .badge{
+      background:#e5e7eb;
+      color:#111827;
+    }
+    .badge.ok{border-color:rgba(34,197,94,.8);color:#bbf7d0;}
+    .badge.pending{border-color:rgba(234,179,8,.85);color:#facc15;}
+    .badge.err{border-color:rgba(248,113,113,.9);color:#fecaca;}
+
+    .field-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:10px 12px;
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .field label{
+      font-size:12px;
+      color:var(--ink-soft);
+    }
+    .field input,.field select{
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px solid rgba(148,163,184,.55);
+      background:rgba(15,23,42,.96);
+      color:var(--ink);
+      font-size:13px;
+      outline:none;
+      transition:border-color .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+    .field input:focus,.field select:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px rgba(34,193,238,.55);
+      background:rgba(15,23,42,1);
+    }
+    :root[data-theme="light"] .field input,
+    :root[data-theme="light"] .field select{
+      background:#ffffff;
+      color:#0f172a;
+    }
+    .field small{font-size:11px;color:var(--ink-soft)}
+
+    .welcome-title{
+      font-size:20px;
+      font-weight:700;
+      margin-bottom:6px;
+    }
+    .welcome-text{
+      font-size:13px;
+      color:var(--ink-soft);
+      margin-bottom:12px;
+    }
+
+    .msg-bar{
+      margin-top:8px;
+      font-size:12px;
+      color:#e5e7eb;
+      min-height:16px;
+      padding:6px 10px;
+      border-radius:999px;
+      display:inline-block;
+      background:rgba(15,23,42,.12);
+    }
+    :root[data-theme="light"] .msg-bar{
+      color:#111827;
+      background:rgba(148,163,184,.12);
+    }
+
+    .hidden{display:none!important;}
+
+    .fam-card{
+      border-radius:14px;
+      border:1px solid rgba(148,163,184,.5);
+      padding:10px 12px;
+      background:rgba(12,18,35,.98);
+      margin-bottom:8px;
+      box-shadow:0 12px 30px rgba(15,23,42,.9);
+    }
+    :root[data-theme="light"] .fam-card{
+      background:#f9fafb;
+      box-shadow:0 10px 26px rgba(15,23,42,.08);
+    }
+    .fam-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .modal{
+      position:fixed;inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:40;
+    }
+    .modal.hidden{display:none;}
+    .modal-backdrop{
+      position:absolute;inset:0;
+      background:rgba(15,23,42,.85);
+      backdrop-filter:blur(18px);
+    }
+    :root[data-theme="light"] .modal-backdrop{
+      background:rgba(15,23,42,.35);
+    }
+    .modal-card{
+      position:relative;
+      width:100%;
+      max-width:420px;
+      max-height:90vh;          /* لا يتجاوز ارتفاع الشاشة */
+      margin:0 12px;            /* هوامش على الموبايل */
+      padding:16px 18px 14px;
+      border-radius:16px;
+      border:1px solid rgba(148,163,184,.4);
+      background:radial-gradient(120% 220% at 0 0,rgba(148,163,184,.22),rgba(15,23,42,.98));
+      box-shadow:0 18px 60px rgba(15,23,42,.95);
+      animation:modalIn .16s ease-out;
+      overflow-y:auto;          /* سكرول داخل المودال لو المحتوى طويل */
+    }
+    :root[data-theme="light"] .modal-card{
+      background:radial-gradient(120% 220% at 0 0,#e5edf7,#ffffff);
+      box-shadow:0 18px 50px rgba(15,23,42,.25);
+    }
+    @keyframes modalIn{
+      from{opacity:0;transform:translateY(8px) scale(.98);}
+      to{opacity:1;transform:translateY(0) scale(1);}
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      justify-content:flex-end;
+      margin-top:12px;
+    }
+
+    .score-meter{
+      margin-top:8px;
+      width:100%;
+      height:8px;
+      border-radius:999px;
+      background:rgba(15,23,42,1);
+      overflow:hidden;
+    }
+    :root[data-theme="light"] .score-meter{
+      background:#e5e7eb;
+    }
+    .score-meter-inner{
+      height:100%;
+      border-radius:999px;
+      background:linear-gradient(90deg,#ef4444,#f97316,#22c55e,#4ade80);
+      transition:width .25s ease-out;
+    }
+
+    /* ===== Money AI / Insights styling ===== */
+
+    /* Main layout for insights */
+.insights-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:12px;
+}
+
+/* Cards */
+.insight-card{
+  padding:14px 16px;
+  background:var(--bg-card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:0 10px 25px var(--shadow-soft);
+}
+
+.insight-card.premium{
+  background:linear-gradient(135deg,
+    rgba(56,189,248,.15),
+    rgba(15,23,42,.95)
+  );
+}
+
+.insight-card.full{
+  grid-column:1/-1;
+}
+
+/* Headings */
+.insight-card .head{
+  font-size:13px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--ink-muted);
+  margin-bottom:4px;
+}
+
+/* Metric numbers */
+.insight-card .metric{
+  font-size:22px;
+  font-weight:700;
+  margin-top:2px;
+  color:var(--ink);
+}
+
+.insight-card .metric.pos{
+  color:#22c55e;
+}
+.insight-card .metric.neg{
+  color:#fb923c;
+}
+
+
+
+/* Score */
+.big-score{
+  font-size:34px;
+  line-height:1;
+  font-weight:800;
+  margin:6px 0;
+  background:linear-gradient(90deg,var(--ink),var(--primary));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+/* Descriptions */
+.desc{
+  font-size:14px;
+  margin-bottom:4px;
+}
+.mini{
+  font-size:11px;
+  color:var(--ink-muted);
+}
+
+/* Categories */
+.category-list{
+  margin-top:10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.cat-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:4px 0;
+}
+.cat-left{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.cat-left .circle{
+  width:7px;
+  height:7px;
+  background:var(--primary);
+  border-radius:50%;
+}
+.cat-right{
+  color:var(--ink);
+  font-size:13px;
+}
+
+
+
+    .insights-header-row{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+      margin-bottom:10px;
+    }
+    .insights-title{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .insights-title h3{margin:0;}
+    .insights-badge{
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+      font-size:11px;
+      color:var(--ink-soft);
+      flex-wrap:wrap;
+    }
+    .insights-badge span{
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.4);
+      background:rgba(15,23,42,.9);
+    }
+    :root[data-theme="light"] .insights-badge span{
+      background:#eef2ff;
+      color:#111827;
+    }
+
+    .insights-controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:flex-end;
+    }
+
+    .insight-card{
+      border-radius:16px;
+      border:1px solid rgba(148,163,184,.45);
+      background:radial-gradient(120% 220% at 0 0,rgba(30,64,175,.28),rgba(15,23,42,.98));
+      padding:10px 12px;
+      box-shadow:0 14px 36px rgba(15,23,42,.9);
+      min-height:64px;
+    }
+    :root[data-theme="light"] .insight-card{
+      background:radial-gradient(120% 220% at 0 0,#e5edf7,#ffffff);
+      box-shadow:0 12px 30px rgba(15,23,42,.18);
+    }
+    .insight-card .muted{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .insight-main{
+      font-size:20px;
+      font-weight:700;
+      margin-top:4px;
+    }
+
+    .goal-item{
+      font-size:12px;
+      padding:6px 0;
+    }
+
+    .rush-chip{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:11px;
+      min-width:170px;
+    }
+
+
+    <div class="insight-card" id="bcVaultCard">
+  <div class="muted">BalanceChain Vault</div>
+
+  <div style="margin-top:4px;font-size:13px;">
+    <div>Status: <b data-bc-status>Loading…</b></div>
+    <div style="margin-top:4px;">
+      Bio-IBAN:
+      <code style="font-size:12px;" data-bc-bioiban>—</code>
+    </div>
+    <div style="margin-top:4px;">
+      SHE Segments:
+      <b data-bc-segments>0</b>
+    </div>
+    <div style="margin-top:4px;">
+      TVM:
+      <b data-bc-tvm>0 TVM</b>
+    </div>
+    <div style="margin-top:4px;">
+      HI / AI:
+      <span data-bc-hi>—</span> / <span data-bc-ai>—</span>
+    </div>
+  </div>
+
+  <div class="muted" style="font-size:11px;margin-top:6px;">
+    القيم تأتي من BioVault (BalanceChain). لو لم تكن أنشأت Vault بعد،
+    سيظهر الكارد على أنه غير مهيأ.
+  </div>
+</div>
+
+
+    /* ===== Responsive tweaks للهيدر والكروت ===== */
+
+    @media (max-width:768px){
+      .header-inner{
+        flex-wrap:wrap;
+        align-items:flex-start;
+        gap:8px;
+      }
+      .badge-beta{
+        font-size:9px;
+        padding:3px 6px;
+      }
+      .ticker-row{
+        padding-inline:12px;
+        font-size:10px;
+      }
+      .header-inner .btn{
+        padding-inline:10px;
+        font-size:12px;
+      }
+    }
+
+    @media (max-width:480px){
+      .header-inner{
+        padding-inline:10px;
+      }
+      .brand span:nth-child(2){
+        font-size:11px;
+      }
+      .badge-beta{
+        display:none; /* تقليل الزحمة في أعلى الموبايل */
+      }
+    }
+
+    @media (max-width:600px){
+      .card, .card-soft{
+        padding:12px 12px;
+        border-radius:14px;
+      }
+      h1{font-size:20px;}
+      h2{font-size:17px;}
+      h3{font-size:15px;}
+    }
+
+    @media (max-width:480px){
+      .modal-card{
+        padding:14px 14px 12px;
+        border-radius:14px;
+      }
+    }
+
+    /* === Fix Rich Goals row responsive === */
+#goalForm{
+  /* نحافظ على شكل الديسكتوب كما هو */
+  grid-template-columns:2fr 1fr 1fr auto !important;
+}
+
+/* شاشات متوسطة: نخليها عمودين بدل ما تطلع برا الكرت */
+@media (max-width:900px){
+  #goalForm{
+    grid-template-columns:1.5fr 1fr auto !important;
+  }
+}
+
+/* تابلت / موبايل عرضي: عمودين متساويين */
+@media (max-width:700px){
+  #goalForm{
+    grid-template-columns:1fr 1fr !important;
+  }
+}
+
+/* موبايل صغير: كل خانة في سطر لوحده */
+@media (max-width:480px){
+  #goalForm{
+    grid-template-columns:1fr !important;
+  }
+}
+
+/* ===== MiniBank – Money AI Insights layout fix ===== */
+
+/* نخلي كل كروت الـ Insights داخل شبكة واحدة */
+#insightsBody{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:12px;
+  align-items:flex-start;
+}
+
+/* نشيل أي margin عمودي للكروت جوّا Insights */
+#insightsBody .insight-card{
+  margin:0;
+}
+
+/* للبطاقات اللي نحبها فل عرض (جداول، Timeline…) نستخدم grid-column في الـ HTML أو inline style */
+#insightsBody .insight-card.full-width{
+  grid-column:1/-1;
+}
+
+/* موبايل – عمود واحد */
+@media (max-width:768px){
+  #insightsBody{
+    grid-template-columns:1fr;
+  }
+}
+/* ضبط منطقة عنوان Money AI والنص التعريفي */
+#insightsPanel .muted{
+  max-width:900px;
+}
+
+/* مسافة تحت النص التعريفي قبل الأزرار */
+#insightsPanel #insightsModeToggle{
+  margin-top:10px;
+  margin-bottom:14px;
+}
+
+/* ===== MiniBank – Profile Ultra Layout ===== */
+
+.profile-layout{
+  display:grid;
+  grid-template-columns:minmax(0,2.1fr) minmax(0,1.4fr);
+  gap:12px;
+  align-items:flex-start;
+  margin-bottom:12px;
+}
+
+@media (max-width:900px){
+  .profile-layout{
+    grid-template-columns:1fr;
+  }
+}
+
+.profile-main .field-grid{
+  margin-top:10px;
+}
+
+/* Header أعلى كرت البروفايل */
+.profile-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:10px;
+}
+
+.profile-avatar{
+  width:42px;
+  height:42px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:600;
+  font-size:18px;
+  background:var(--bg-panel);
+  border:1px solid var(--line);
+  box-shadow:0 8px 18px var(--shadow-soft);
+}
+
+.profile-name{
+  font-size:16px;
+  font-weight:600;
+}
+
+.profile-tagline{
+  font-size:11px;
+  color:var(--ink-muted);
+}
+
+/* عناوين فرعية داخل الكروت */
+.subhead{
+  margin-top:14px;
+  margin-bottom:4px;
+  font-size:11px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--ink-muted);
+}
+
+/* نصوص صغيرة */
+.small{
+  font-size:11px;
+}
+
+/* كرت الـ Security */
+.profile-security .field-grid{
+  margin-top:6px;
+}
+
+/* كرت Danger Zone */
+.profile-danger{
+  border-color:rgba(248,113,113,.7);
+}
+.profile-danger h3{
+  color:#fecaca;
+}
+.profile-danger p{
+  color:#fecaca;
+}
+
+/* Mono style */
+.mono{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+
+  </style>
+
+  
+
+  <style>
+/* === Serial Explorer Modal Fix === */
+
+#serialExplorerModal {
+  position: fixed !important;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999999 !important;
+}
+
+#serialExplorerModal.hidden {
+  display: none !important;
+}
+
+#serialExplorerModal .modal-content {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 20px;
+  width: 90%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0px 0px 30px rgba(0,0,0,0.4);
+  animation: scaleIn .2s ease-out;
+}
+
+/* Light theme tweaks for Serial Twin modal */
+:root[data-theme="light"] #serialExplorerModal {
+  /* خلفية أهدى في المود الفاتح */
+  background: rgba(148,163,184,0.35);
+}
+
+:root[data-theme="light"] #serialExplorerModal .modal-content {
+  background: var(--panel);              /* أبيض مثل باقي البانلز */
+  border-color: var(--border);
+  color: var(--ink);                     /* خط غامق واضح */
+}
+
+/* داخل المودال خلي النص الخافت أنعم شوي في المود الفاتح */
+:root[data-theme="light"] #serialExplorerModal .modal-content .muted {
+  color: var(--ink-soft);
+}
+
+/* Fix dark inner blocks inside modal when in light mode */
+:root[data-theme="light"] #serialExplorerModal .modal-content .mono,
+:root[data-theme="light"] #serialExplorerModal .modal-content .mono * {
+  color: #0f172a !important;   /* نص غامق وواضح */
+}
+
+/* الصناديق الغامقة تصير أخف في المود الفاتح */
+:root[data-theme="light"] #serialExplorerModal .modal-content div[style*="background:#020617"] {
+  background: #e2e8f0 !important;   /* لون رمادي فاتح */
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+
+@keyframes scaleIn {
+  from { transform: scale(0.92); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+</style>
+
+</head>
+<body class="owner-mode">
+  <header>
+    <div class="header-inner">
+      <style>
+  .mini-icon {
+    width: 160px;
+    animation: breathe 4s ease-in-out infinite;
+  }
+  .ai-dot {
+    animation: pulse 1.8s infinite;
+    transform-origin: center;
+  }
+
+  @keyframes breathe {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.04); opacity: 0.92; }
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+  }
+</style>
+
+<svg class="mini-icon" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M40 100
+           C40 50, 90 40, 100 80
+           C110 40, 160 50, 160 100
+           C160 150, 110 160, 100 120
+           C90 160, 40 150, 40 100Z"
+        fill="none" stroke="url(#g1)" stroke-width="10"
+        stroke-linecap="round"/>
+
+  <path d="M70 130 V70 L100 110 L130 70 V130"
+        stroke="white" stroke-width="12"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <circle class="ai-dot" cx="150" cy="60" r="10"
+          fill="#4ADE80" stroke="white" stroke-width="4"/>
+</svg>
+
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Mini Bank</span>
+      </div>
+      <span class="badge-beta">LOCAL DEMO • INDEXEDDB</span>
+            <div class="data-tools">
+        <input
+          type="file"
+          id="importFileInput"
+          accept="application/json"
+          style="display:none"
+        />
+        <button id="btnExportData" class="btn ghost data-btn" title="Export local backup">
+          📤 Backup
+        </button>
+        <button id="btnImportData" class="btn ghost data-btn" title="Import from backup file">
+          📥 Restore
+        </button>
+        <button id="btnResetData" class="btn ghost data-btn" title="Reset MiniBank (wipe local data)">
+          ♻ Reset
+        </button>
+      </div>
+
+      <button id="btnTheme" class="btn ghost" style="padding:4px 10px;font-size:13px;" title="Toggle dark / light" aria-label="Toggle theme">🌙</button>
+      <div class="header-spacer"></div>
+      <button id="btnBackOwner" class="btn ghost hidden">← Back to owner</button>
+      <button id="btnSignUp" class="btn">Create</button>
+      <button id="btnSignIn" class="btn secondary">Sign In</button>
+      <button id="btnBioIn" class="btn secondary">Biometric</button>
+      <button id="btnLogout" class="btn secondary hidden">Logout</button>
+      <button id="btnMoneyAIChat" class="btn pill primary">
+        💬 Money AI Chat
+      </button>
+
+      <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          const btn = document.getElementById("btnMoneyAIChat");
+          if (!btn) return;
+
+          btn.addEventListener("click", () => {
+            window.open(
+              "money-ai-chat.html",
+              "moneyAiChat",
+              "width=1200,height=800"
+            );
+          });
+        });
+      </script>
+
+    </div>
+
+    <div class="ticker-row">
+      <span><span class="dot"></span> <span id="status">Signed out</span></span>
+      <span>Money AI · Family Wallet · BalanceChain MSL Spine</span>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section id="welcomeShell" class="card">
+      <div class="welcome-title">Welcome to Mini Bank</div>
+      <p class="welcome-text">
+        نسخة ديمو محلية لمحفظة عائلية مرتبطة بـ BalanceChain. أنشئ حساب المالك،
+        ثم أضف أفراد العائلة وحدد limits و allowance، وجرّب المدفوعات و AI Insights.
+        جميع البيانات محفوظة محلياً على هذا الجهاز فقط (IndexedDB).
+      </p>
+      <div class="btn-row">
+        <button id="btnSignUpBody" class="btn">Create Owner Account</button>
+        <button id="btnSignInBody" class="btn secondary">Sign In</button>
+      </div>
+    </section>
+
+    <!-- Onboarding (Create) -->
+    <section id="onboardCard" class="card hidden" style="margin-top:14px">
+      <h3>Create Owner Account</h3>
+      <p class="muted" style="font-size:13px;margin-bottom:8px">
+        سيتم إنشاء حساب مالك واحد على هذا الجهاز مع PIN وبصمة (إن توفّر WebAuthn).
+      </p>
+      <form id="onboardForm">
+        <div class="field-grid">
+          <div class="field">
+            <label for="signFirst">First name</label>
+            <input id="signFirst" autocomplete="given-name" required>
+          </div>
+          <div class="field">
+            <label for="signMiddle">Middle (optional)</label>
+            <input id="signMiddle">
+          </div>
+          <div class="field">
+            <label for="signLast">Family name</label>
+            <input id="signLast" autocomplete="family-name" required>
+          </div>
+          <div class="field">
+            <label for="signEmail">Email</label>
+            <input id="signEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="signPhone">Qatar phone</label>
+            <input id="signPhone" type="tel" placeholder="+974########" required>
+          </div>
+          <div class="field">
+            <label for="signPin">Local PIN (4 digits)</label>
+            <input id="signPin" type="password" inputmode="numeric" maxlength="4" placeholder="****" required>
+            <small>يستخدم هذا الـ PIN كخطة بديلة عند عدم توفر البصمة.</small>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:14px">
+          <button type="button" id="btnCancelOnboard" class="btn secondary">Cancel</button>
+          <button type="submit" class="btn">Create & Register Biometrics</button>
+        </div>
+      </form>
+      <p id="bioSupportHint" class="muted" style="margin-top:8px;font-size:11px;"></p>
+    </section>
+
+    <!-- Login -->
+    <section id="loginCard" class="card hidden" style="margin-top:14px">
+      <h3>Sign in to Mini Bank</h3>
+      <form id="loginForm">
+        <div class="field-grid">
+          <div class="field">
+            <label>Email</label>
+            <input id="loginEmail" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label>PIN</label>
+            <input id="loginPin" type="password" inputmode="numeric" maxlength="4" required>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" id="btnCancelLogin" class="btn secondary">Cancel</button>
+          <button type="submit" class="btn">Sign in</button>
+        </div>
+      </form>
+      <p class="muted" style="margin-top:6px;font-size:11px;">
+        يمكنك أيضاً استخدام زر <b>Biometric</b> من الشريط العلوي عند تفعيل WebAuthn.
+      </p>
+    </section>
+
+    <!-- App Shell (after auth) -->
+    <section id="appShell" class="card hidden" style="margin-top:14px">
+      <h2>Mini Bank – Family Wallet</h2>
+      <p class="muted" style="margin-bottom:10px">
+        حساب مالك واحد مع محافظ متعددة، أفراد عائلة، limits و freeze، و Money AI Insights.
+      </p>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="dashboard">Dashboard</button>
+        <button class="tab" data-tab="fx">FX / صرف عملات</button>
+        <button class="tab" data-tab="family">Family</button>
+        <button class="tab" data-tab="ai">AI Insights</button>
+        <button class="tab" data-tab="profile">Profile</button>
+      </div>
+
+      <!-- Dashboard -->
+      <section id="tab-dashboard" class="tab-panel fade-tab">
+        <div class="grid-2">
+<section class="card-soft iban-card">
+
+  <div class="iban-header-row">
+    <h3>IBAN</h3>
+    <button id="copyIbanBtn" class="btn-iban-copy">Copy</button>
+  </div>
+
+  <!-- نص الـ IBAN يأخذ من state.iban -->
+  <div id="ibanDisplay" class="iban-number">
+    <span id="iban">—</span>
+  </div>
+
+  <!-- الـ BIC ديناميكي من state.bic -->
+  <div class="iban-bank-code" id="bic">—</div>
+
+  <div class="iban-meta">
+    <!-- اسم المالك ديناميكي -->
+    <span class="tag tag-owner" id="ownerNameChip">Owner: —</span>
+    <span class="tag">Demo – Not connected to real bank</span>
+  </div>
+
+  <div class="iban-qr-box">
+    <canvas id="ibanQrCanvas"></canvas>
+  </div>
+
+</section>
+
+<section class="card-soft">
+  <h3>Wallet</h3>
+
+  <div style="display:flex;align-items:flex-end;gap:8px;">
+    <span id="balance" class="balance-val">0.00</span>
+    <select id="currencySelector" class="chip" style="margin-bottom:4px;">
+      <option value="QAR" selected>QAR</option>
+      <option value="SAR">SAR</option>
+      <option value="AED">AED</option>
+      <option value="KWD">KWD</option>
+      <option value="OMR">OMR</option>
+      <option value="BHD">BHD</option>
+      <option value="USD">USD</option>
+      <option value="EUR">EUR</option>
+      <option value="GBP">GBP</option>
+      <option value="JPY">JPY</option>
+    </select>
+  </div>
+
+  <div id="hold" class="muted" style="font-size:13px;margin-top:4px;">
+    On hold: 0.00
+  </div>
+
+  <!-- أزرار المحفظة -->
+  <div class="btn-row" style="margin-top:10px">
+    <button id="btnDeposit" class="btn" disabled>Deposit</button>
+    <button id="btnWithdraw" class="btn secondary" disabled>Withdraw</button>
+    <button id="btnTransfer" class="btn secondary" disabled>Transfer to Member</button>
+    <button id="btnPay" class="btn secondary" disabled>Pay (QR/NFC)</button>
+
+    <!-- BalanceChain actions -->
+    <button class="btn ghost" id="btnBCSend">Send via BalanceChain</button>
+    <button class="btn ghost" id="btnBCReceive">Receive File (.cbor)</button>
+    <input type="file" id="bcReceiveFileInput" accept=".cbor" style="display:none">
+  </div>
+
+  <!-- كرت BalanceChain Transfer جوّا كرت الـ Wallet -->
+  <div id="bcSendPanel" class="bc-transfer-panel bc-hidden">
+    <div class="bc-transfer-header">
+      <div class="bc-transfer-title">BalanceChain Transfer</div>
+      <button type="button" class="btn ghost small" id="bcClosePanel">Close</button>
+    </div>
+
+    <div class="bc-transfer-grid">
+      <div class="bc-field">
+        <label class="bc-label">Receiver Bio-IBAN</label>
+        <input type="text" id="bcReceiver" class="input" placeholder="0x..." />
+      </div>
+
+      <div class="bc-field">
+        <label class="bc-label">Segments Amount (SHE)</label>
+        <input type="number" id="bcAmount" class="input" placeholder="Amount" />
+      </div>
+
+      <div class="bc-field">
+        <label class="bc-label">Note (optional)</label>
+        <input type="text" id="bcNote" class="input" placeholder="Optional note" />
+      </div>
+
+      <div class="bc-actions">
+        <button class="btn primary" id="bcGenerateBtn">Generate</button>
+      </div>
+    </div>
+
+    <div id="bcTransferResult" class="bc-transfer-result bc-hidden">
+      <div class="bc-result-row">
+        <canvas id="bcQrCanvas"></canvas>
+        <a id="bcDownloadLink" class="btn ghost" download="balancechain-transfer.cbor">
+          Download File
+        </a>
+      </div>
+      <p class="bc-hint">
+        يمكنك إرسال الكود (QR) أو ملف .cbor إلى الطرف الآخر، ثم يستخدم زر "Receive File" لاستقبال التحويل.
+      </p>
+    </div>
+  </div>
+
+            <section id="walletKpiRow" class="kpi-row kpi-row--hidden">
+            <div class="kpi-card">
+              <div class="kpi-label">In – آخر 30 يوم</div>
+              <div class="kpi-value" id="kpiIn30">0.00 QAR</div>
+              <div class="kpi-sub">إجمالي المداخيل لهذه المحفظة في آخر 30 يومًا.</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Out – آخر 30 يوم</div>
+              <div class="kpi-value" id="kpiOut30">0.00 QAR</div>
+              <div class="kpi-sub">إجمالي الصرف والمدفوعات في آخر 30 يومًا.</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Net 30d</div>
+              <div class="kpi-value" id="kpiNet30">0.00 QAR</div>
+              <div class="kpi-sub">الفرق بين In و Out خلال 30 يوم.</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Runway</div>
+              <div class="kpi-value" id="kpiRunway">—</div>
+              <div class="kpi-sub">كم يوم تقريبًا يمكنك الحفاظ على نفس النسق.</div>
+            </div>
+          </section>
+
+
+  <!-- Rush Alerts – premium bar inside Wallet card (JS fills if needed) -->
+  <div id="rushAlertsBar" class="card-soft hidden" style="margin-top:12px;"></div>
+</section>
+
+<!-- BalanceChain – P2P Bridge Card (MiniBank style, inline panel) -->
+<section id="bcP2PCard" class="card-soft bc-card">
+  <div class="bc-card-header">
+    <div>
+      <h3>BalanceChain – P2P Transfers</h3>
+      <p class="bc-subtitle">
+        Catch Out / Catch In via BioVault (نفس محرك BalanceChain، واجهة MiniBank).
+      </p>
+    </div>
+  </div>
+
+  <div class="bc-card-body">
+    <p style="font-size:12px;opacity:0.85;margin-bottom:10px;">
+      Use your <strong>BioVault</strong> to send/receive SHE segments offline.
+      This card يفتح لك واجهة P2P مبسّطة داخل نفس الصفحة، مع ملف <code>.cbor</code> و QR حقيقي.
+    </p>
+
+    <div class="bc-actions" style="gap:8px;margin-bottom:8px;">
+      <button type="button" class="btn" id="bcBtnCatchOut">
+        Generate Catch Out
+      </button>
+      <button type="button" class="btn ghost small" id="bcBtnCatchIn">
+        Import Catch In (.cbor)
+      </button>
+    </div>
+
+    <!-- Inline panel for Catch Out -->
+    <div id="bcP2PPanel" class="bc-transfer-panel bc-hidden">
+      <div class="bc-transfer-row">
+        <label class="bc-label" for="bcP2PReceiver">Receiver Bio-IBAN (0x…)</label>
+        <input id="bcP2PReceiver" class="bc-input" placeholder="0x1234..." />
+      </div>
+      <div class="bc-transfer-row">
+        <label class="bc-label" for="bcP2PAmount">Amount (Segments SHE)</label>
+        <input id="bcP2PAmount" type="number" min="1" class="bc-input" placeholder="e.g. 1" />
+      </div>
+      <div class="bc-transfer-row">
+        <label class="bc-label" for="bcP2PNote">Note (optional)</label>
+        <input id="bcP2PNote" class="bc-input" placeholder="Friend, family, lunch..." />
+      </div>
+      <div class="bc-transfer-row bc-transfer-row-right">
+        <button type="button" class="btn primary" id="bcP2PRun">Generate</button>
+        <button type="button" class="btn ghost small" id="bcP2PClose">Close</button>
+      </div>
+
+      <div id="bcP2PResult" class="bc-transfer-result bc-hidden">
+        <p class="bc-label" style="margin-bottom:6px;">Generated file:</p>
+        <a id="bcP2PDownload" class="btn primary" download>Download (.cbor)</a>
+        <canvas id="bcP2PQr" class="bc-qr-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- hidden file input for Catch In -->
+    <input id="bcP2PFileInput" type="file" accept=".cbor" class="bc-hidden" />
+
+    <!-- Status line -->
+    <div class="bc-transfer-result bc-hidden" id="bcP2PStatus">
+      <div class="bc-result-row">
+        <span class="bc-label">Status</span>
+        <span class="bc-value" id="bcP2PStatusText">Ready.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BalanceChain – Serial Twin Card -->
+<section id="bcVaultCard" class="card-soft bc-card">
+  <div class="bc-card-header">
+    <div>
+      <h3>BalanceChain – Serial Twin</h3>
+      <p class="bc-subtitle">Mirror of your MiniBank wallet on BalanceChain spine.</p>
+    </div>
+    <span class="bc-status-pill" data-bc-status>Not linked yet</span>
+  </div>
+
+  <div class="bc-card-body">
+    <div class="bc-metrics">
+      <div class="bc-metric">
+        <span class="bc-label">Last Serial</span>
+        <span class="bc-value mono" data-bc-last-serial>—</span>
+      </div>
+      <div class="bc-metric">
+        <span class="bc-label">Direction</span>
+        <span class="bc-value" data-bc-last-dir>—</span>
+      </div>
+      <div class="bc-metric">
+        <span class="bc-label">Activity</span>
+        <span class="bc-value" data-bc-in-out>0 in / 0 out</span>
+      </div>
+      <div class="bc-metric">
+        <span class="bc-label">Updated</span>
+        <span class="bc-value" data-bc-last-ts>—</span>
+      </div>
+    </div>
+
+    <div class="bc-footer-row">
+      <button type="button" class="btn ghost" id="btnOpenSerialExplorer">
+        Open Serial Explorer
+      </button>
+      <small class="bc-footnote">
+        Serial IDs are auto-linked from MiniBank transactions (demo only).
+      </small>
+    </div>
+  </div>
+</section>
+
+
+
+<input type="file" id="bcReceiveFileInput" accept=".cbor" style="display:none">
+
+            </div>
+            <!-- Rush Alerts – premium bar inside Wallet card (JS fills if needed) -->
+            <!-- Rush Alerts – premium bar inside Wallet card (JS fills if needed) -->
+            <div id="rushAlertsBar" class="card-soft hidden" style="margin-top:12px;"></div>
+          </section>
+
+          <!-- Wallet KPIs – powered by Money AI snapshot -->
+
+        </div>
+
+        <section class="card-soft" style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 style="margin:0">Recent Transactions</h3>
+            <span class="chip">Local ledger (MSL mirror)</span>
+          </div>
+          <div id="historyList" class="tx-list" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <!-- FX / Currency Exchange -->
+      <section id="tab-fx" class="tab-panel hidden fade-tab">
+        <section class="card-soft">
+
+          <!-- Header -->
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <h3 style="margin:0;">FX – صرف العملات</h3>
+              <p class="muted" style="margin-top:4px;font-size:12px;">
+                تحويل فوري بين الريال والعملات الأخرى باستخدام أسعار الديمو.
+              </p>
+            </div>
+            <div id="fxRateBadge"
+                 style="
+                   padding:6px 12px;
+                   border-radius:12px;
+                   background:rgba(148,163,184,.18);
+                   font-size:12px;
+                   border:1px solid rgba(148,163,184,.35);
+                 ">
+              Live Demo Rate
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid rgba(148,163,184,.25);margin:14px 0;">
+
+          <!-- Direction -->
+          <div class="field">
+            <label style="font-size:13px;margin-bottom:6px;">Direction / اتجاه التحويل</label>
+            <div
+              style="
+                display:flex;
+                gap:14px;
+                flex-wrap:wrap;
+                background:rgba(148,163,184,.12);
+                padding:10px;
+                border-radius:14px;
+                border:1px solid rgba(148,163,184,.28);
+              "
+            >
+              <label style="font-size:13px;display:flex;gap:6px;align-items:center;">
+                <input type="radio" name="fxDir" value="QAR_TO_FX" checked>
+                <span>من QAR → عملة أخرى</span>
+              </label>
+
+              <label style="font-size:13px;display:flex;gap:6px;align-items:center;">
+                <input type="radio" name="fxDir" value="FX_TO_QAR">
+                <span>من عملة → QAR</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Fields -->
+          <div class="field-grid" style="margin-top:14px;">
+            <div class="field">
+              <label>Amount / المبلغ</label>
+              <input id="fxAmount" type="number" step="0.01" placeholder="مثال: 1000">
+            </div>
+
+            <div class="field">
+              <label>Currency / العملة</label>
+              <select id="fxTargetCcy" style="padding:8px 12px;"></select>
+            </div>
+          </div>
+
+          <!-- Apply to wallets -->
+          <div class="field" style="margin-top:10px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+              <input type="checkbox" id="fxApplyWallets" checked>
+              <span>تطبيق التحويل مباشرة على المحافظ</span>
+            </label>
+            <small class="muted">
+              عند التفعيل يتم الخصم من محفظة QAR أو إضافة القيمة للمحفظة بالعملة الأخرى.
+            </small>
+          </div>
+
+          <!-- Convert -->
+          <div class="btn-row" style="margin-top:14px;">
+            <button id="btnFxConvert" class="btn secondary" style="min-width:120px;">
+              Convert
+            </button>
+          </div>
+
+          <!-- Result -->
+          <div id="fxResult"
+               style="
+                 margin-top:16px;
+                 padding:14px 16px;
+                 background:rgba(148,163,184,.08);
+                 border-radius:14px;
+                 border:1px solid rgba(148,163,184,.25);
+                 font-family:ui-monospace, monospace;
+                 font-size:13px;
+                 opacity:0;
+                 transform:translateY(6px);
+                 transition:.25s ease;
+                 white-space:pre-wrap;
+               "
+          ></div>
+
+        </section>
+      </section>
+
+      <!-- Family -->
+      <section id="tab-family" class="tab-panel hidden">
+        <section id="familyFormCard" class="card-soft">
+          <h3>Family Accounts</h3>
+          <p class="muted" style="margin-bottom:8px;">أضف أفراد عائلتك وحدد وضعهم (Full / Allowance) مع limits لكل عضو.</p>
+          <div class="field-grid">
+            <div class="field">
+              <label>First name</label>
+              <input id="famFirst">
+            </div>
+            <div class="field">
+              <label>Middle (optional)</label>
+              <input id="famMiddle">
+            </div>
+            <div class="field">
+              <label>Family name</label>
+              <input id="famLast">
+            </div>
+            <div class="field">
+              <label>Phone (optional)</label>
+              <input id="famPhone" placeholder="+974########">
+            </div>
+            <div class="field">
+              <label>Mode</label>
+              <select id="famMode">
+                <option value="allowance" selected>Allowance – capped</option>
+                <option value="full">Full – limited only by limits</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Allowance (QAR)</label>
+              <input id="famAllowance" type="number" step="0.01" placeholder="500">
+              <small>يُستخدم فقط في وضع Allowance.</small>
+            </div>
+            <div class="field">
+              <label>Per Tx limit (QAR)</label>
+              <input id="famPerTx" type="number" step="0.01" placeholder="0 = no limit">
+            </div>
+            <div class="field">
+              <label>Daily limit (QAR)</label>
+              <input id="famDaily" type="number" step="0.01" placeholder="0 = no limit">
+            </div>
+            <div class="field">
+              <label>Weekly limit (QAR)</label>
+              <input id="famWeekly" type="number" step="0.01" placeholder="0 = no limit">
+            </div>
+            <div class="field">
+              <label>Monthly limit (QAR)</label>
+              <input id="famMonthly" type="number" step="0.01" placeholder="0 = no limit">
+            </div>
+          </div>
+          <div class="actions">
+            <button id="btnAddMember" class="btn">Add member</button>
+          </div>
+        </section>
+
+        <section class="card-soft" style="margin-top:14px">
+          <h3>Family Overview</h3>
+          <div id="familyList"></div>
+        </section>
+
+        <section id="memberBanner" class="card-soft hidden" style="margin-top:12px">
+          <div class="fam-row">
+            <div id="memberBannerText" class="muted">Spending as member</div>
+            <button id="btnBackOwnerInline" class="btn secondary">← Back to owner</button>
+          </div>
+        </section>
+
+        <section id="memberLimits" class="card-soft hidden" style="margin-top:10px">
+          <h3>Member Limits Snapshot</h3>
+          <div id="memberLimitsBody"></div>
+        </section>
+      </section>
+
+      <!-- AI / Money Insights -->
+      <section id="tab-ai" class="tab-panel hidden">
+        <section class="card-soft">
+          <div class="insights-header-row">
+            <div class="insights-title">
+              <h3>Money AI – Spending Brain</h3>
+              <div class="insights-badge">
+                <span>Rush → Rich mindset engine</span>
+                <span>Per-wallet analysis (owner / member)</span>
+              </div>
+              <p class="muted" style="margin-top:4px;">
+                Money AI يحلل معاملات هذه المحفظة فقط (مالك أو عضو) ليحسب Rush vs Rich Score، الـ runway، فئات الصرف،
+                و Rich Goals مع خطة أسبوعية.
+              </p>
+            </div>
+            <div class="insights-controls">
+              <div class="field" style="min-width:180px;">
+                <label>Global display currency</label>
+                <select id="insightsBaseCurrency">
+                  <option value="QAR">QAR (base)</option>
+                  <option value="USD">USD (approx)</option>
+                  <option value="EUR">EUR (approx)</option>
+                  <option value="GBP">GBP (approx)</option>
+                </select>
+              </div>
+<div class="btn-row" id="insightsModeToggle">
+  <div class="btn-group">
+    <button class="btn secondary active" data-mode="overview">Overview</button>
+    <button class="btn secondary" data-mode="score">Rush Vs Rich Score</button>
+    <button class="btn secondary" data-mode="family">Family Behavior</button>
+    <button class="btn secondary" data-mode="history">Timeline</button>
+    <button class="btn secondary" data-mode="chat">Chat Coach</button>
+  </div>
+</div>
+              </div>
+              <div class="field">
+                <label>Export</label>
+                <button id="btnExportReport" type="button" class="btn secondary" style="white-space:nowrap;">Export Money AI report</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="insightsBody" class="grid-2" style="gap:10px;"></div>
+        </section>
+      </section>
+
+<div id="serialExplorerModal" class="modal hidden">
+  <div class="modal-content">
+    <h3>Serial Twin</h3>
+    <div id="serialExplorerBody"></div>
+    <button class="btn" onclick="document.getElementById('serialExplorerModal').classList.add('hidden')">
+      Close
+    </button>
+  </div>
+</div>
+
+<div id="serialExplorerModal" class="modal hidden" aria-hidden="true">
+  <div class="modal-content" style="max-width:480px;">
+    <h3 style="margin-top:0;margin-bottom:10px;">Transaction Serial Twin</h3>
+    <div id="serialExplorerBody"></div>
+  </div>
+</div>
+
+
+      <!-- Profile -->
+<section id="tab-profile" class="tab-panel hidden">
+
+  <!-- الصف الرئيسي: معلومات الحساب + الأمن -->
+  <div class="profile-layout">
+
+    <!-- كرت البروفايل الرئيسي -->
+    <section class="card-soft profile-main">
+      <div class="profile-header">
+        <div id="profAvatarCircle" class="profile-avatar">MB</div>
+        <div>
+          <div id="profDisplayName" class="profile-name">—</div>
+          <div id="profDisplayEmail" class="muted small">—</div>
+          <div class="profile-tagline">Owner · Local demo only – not a real bank</div>
+        </div>
+      </div>
+
+      <form id="profileForm">
+        <div class="subhead">Account info</div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label>First name</label>
+            <input id="profFirst">
+          </div>
+          <div class="field">
+            <label>Middle</label>
+            <input id="profMiddle">
+          </div>
+          <div class="field">
+            <label>Family name</label>
+            <input id="profLast">
+          </div>
+        </div>
+
+        <div class="subhead">Contact</div>
+        <div class="field-grid">
+          <div class="field">
+            <label>Email</label>
+            <input id="profEmail" type="email">
+          </div>
+          <div class="field">
+            <label>Phone (Qatar)</label>
+            <input id="profPhone" type="tel" placeholder="+9745…">
+          </div>
+        </div>
+
+        <div class="subhead">Security PIN</div>
+        <div class="field-grid">
+          <div class="field">
+            <label>4-digit login PIN</label>
+            <input id="profPin" type="password" maxlength="4">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn">Save profile</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- كرت الأمن والـ Biometrics -->
+    <section class="card-soft profile-security">
+      <h3>Account & Security</h3>
+
+      <div class="field-grid">
+        <div class="field">
+          <label>Account ID</label>
+          <div id="profUserId" class="mono small">—</div>
+        </div>
+        <div class="field">
+          <label>Current device</label>
+          <div class="muted small">This browser · Local demo only</div>
+        </div>
+        <div class="field">
+          <label>2FA status</label>
+          <div class="chip">Coming soon</div>
+        </div>
+      </div>
+
+      <div class="subhead">Biometrics</div>
+      <p class="muted small" style="margin-bottom:8px;">إدارة بيانات WebAuthn لهذا الحساب على هذا الجهاز فقط.</p>
+      <div class="btn-row">
+        <button id="btnResetBio" class="btn secondary">Reset / Re-register Biometrics</button>
+        <button id="btnClearBio" class="btn secondary">Clear Biometrics for this device</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- كرت التفضيلات -->
+  <section class="card-soft profile-preferences">
+    <h3>Preferences</h3>
+    <div class="field-grid">
+      <div class="field">
+        <label>Preferred currency</label>
+        <div id="profPrefCurrency" class="chip mono">QAR</div>
+      </div>
+      <div class="field">
+        <label>Language</label>
+        <div class="chip">English / عربي (auto)</div>
+      </div>
+      <div class="field">
+        <label>Theme</label>
+        <div class="chip">Auto (browser)</div>
+      </div>
+    </div>
+    <p class="muted small" style="margin-top:6px;">
+      هذه الإعدادات للعرض فقط في هذا الديمو. يمكن ربطها لاحقًا بحساب MiniBank أونلاين.
+    </p>
+  </section>
+
+  <!-- كرت Danger Zone -->
+  <section class="card-soft profile-danger" style="margin-top:10px;">
+    <h3>Danger zone</h3>
+    <p class="small">
+      هذا الديمو يعمل بالكامل محليًا على هذا المتصفح فقط. لمسح كل البيانات المحلية وإعادة التجربة من الصفر
+      استخدم زر <strong>♻ Reset</strong> الموجود في الشريط العلوي بجانب أزرار Backup / Restore.
+    </p>
+  </section>
+
+</section>
+
+      <div class="msg-bar" id="msg"></div>
+    </section>
+  </main>
+
+  <!-- Transaction Modal -->
+<!-- Transaction Modal (Deposit / Withdraw / Pay) -->
+<div class="modal hidden" id="txModal" aria-hidden="true">
+  <div class="modal-dialog">
+    <h2 id="txModalTitle">Transaction</h2>
+    <p id="txModalSubtitle">Enter amount.</p>
+
+    <label id="txModalLabel" for="txAmount">Amount</label>
+    <input
+      type="number"
+      id="txAmount"
+      min="0"
+      step="0.01"
+      inputmode="decimal"
+      placeholder="0.00"
+    />
+
+    <!-- 🔹 يظهر فقط في وضع Withdraw (تحويل IBAN) -->
+    <div class="field hidden" id="txIbanGroup">
+      <label for="txIban">Recipient IBAN</label>
+      <input
+        type="text"
+        id="txIban"
+        autocomplete="off"
+        placeholder="QA.. recipient IBAN"
+      />
+      <small class="muted">
+        Demo only – no real bank connection. IBAN is stored in your local history.
+      </small>
+    </div>
+
+    <!-- 🔹 ملاحظة اختيارية للتحويل -->
+    <div class="field hidden" id="txNoteGroup">
+      <label for="txNote">Note (optional)</label>
+      <input
+        type="text"
+        id="txNote"
+        autocomplete="off"
+        placeholder="Rent, transfer to Ahmed…"
+      />
+    </div>
+
+    <!-- 🔹 يظهر فقط في وضع Pay -->
+    <div class="field hidden" id="txCategoryGroup">
+      <label for="txCategory">Category</label>
+      <select id="txCategory">
+        <option value="general">General</option>
+        <option value="groceries">Groceries</option>
+        <option value="transport">Transport</option>
+        <option value="entertainment">Entertainment</option>
+        <option value="bills">Bills</option>
+        <option value="education">Education</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn secondary" id="btnTxCancel">Cancel</button>
+      <button class="btn primary" id="btnTxConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+  <!-- Family Limits Modal -->
+  <section id="limitsModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <h3>Update member limits</h3>
+      <div class="field-grid">
+        <div class="field">
+          <label>Per Tx limit (QAR)</label>
+          <input id="limitPerTx" type="number" step="0.01">
+        </div>
+        <div class="field">
+          <label>Daily limit (QAR)</label>
+          <input id="limitDaily" type="number" step="0.01">
+        </div>
+        <div class="field">
+          <label>Weekly limit (QAR)</label>
+          <input id="limitWeekly" type="number" step="0.01">
+        </div>
+        <div class="field">
+          <label>Monthly limit (QAR)</label>
+          <input id="limitMonthly" type="number" step="0.01">
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnCancelLimits" type="button" class="btn secondary">Cancel</button>
+        <button id="btnSaveLimits" type="button" class="btn">Save</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Freeze Modal -->
+  <section id="freezeModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <h3>Freeze / Unfreeze Member</h3>
+      <p class="muted" style="margin-bottom:8px;">
+        يمكنك تجميد حساب العضو لفترة محددة أو حتى إشعار آخر، أو فكّ التجميد.
+      </p>
+      <p id="freezeMemberName" class="mono" style="margin-bottom:4px;">Member</p>
+      <p id="freezeCurrentStatus" class="muted" style="margin-bottom:8px;"></p>
+      <div id="freezeDurationGroup">
+        <div class="field">
+          <label>Duration</label>
+          <select id="freezeDuration">
+            <option value="1">1 day</option>
+            <option value="2">2 days</option>
+            <option value="7">7 days</option>
+            <option value="14">14 days</option>
+            <option value="permanent">Permanent</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnFreezeCancel" type="button" class="btn secondary">Cancel</button>
+        <button id="btnFreezeSave" type="button" class="btn">Freeze</button>
+        <button id="btnFreezeUnfreeze" type="button" class="btn secondary hidden">Unfreeze now</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Transfer Modal (Owner → Member Allowance) -->
+  <section id="transferModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <h3>Transfer to member allowance</h3>
+      <div class="field-grid">
+        <div class="field">
+          <label>Member</label>
+          <select id="transferMemberSelect"></select>
+        </div>
+        <div class="field">
+          <label>Amount (QAR)</label>
+          <input id="transferAmount" type="number" step="0.01" min="0">
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnTransferCancel" type="button" class="btn secondary">Cancel</button>
+        <button id="btnTransferConfirm" type="button" class="btn">Transfer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Merchant / QR / NFC shell (unused hidden stub) -->
+  <section id="merchantModalShell" class="card-soft hidden" aria-hidden="true" style="display:none;"></section>
+
+  <!-- Merchant QR/NFC (optional showcase, hidden by default) -->
+  <section class="card-soft" style="margin:14px 16px 0;max-width:1200px;display:none;">
+    <h3>Merchant QR / NFC (Local demo)</h3>
+    <div class="field-grid">
+      <div class="field">
+        <label>Merchant ID</label>
+        <input id="mId" value="M-DOHA-001">
+      </div>
+      <div class="field">
+        <label>Amount (QAR)</label>
+        <input id="mAmount" placeholder="50">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <input id="mDesc" placeholder="Groceries, Coffee, etc.">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button id="btnGenQR" class="btn">Generate Payment QR (payload)</button>
+      <button id="btnPayQR" class="btn secondary">Simulate Scan & Pay</button>
+      <button id="btnTapNFC" class="btn secondary">Tap to Pay (NFC)</button>
+    </div>
+    <div id="merchantQRPayload" class="mono"></div>
+  </section>
+
+  <!-- Ethers.js: ضروري لمحرك BalanceChain -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.15.0/ethers.umd.min.js"></script>
+
+  <!-- BalanceChain engine (BioVault + TVM + P2P) -->
+<script src="main.js"></script>
+<script src="./balancechain.sdk.js"></script>
+
+<script src="./minibank-core.js"></script>
+<script src="./minibank-iban-p2p.js"></script>
+
+<script src="./minibank-auth-unified.js"></script> <!-- ⬅ الجديد هنا -->
+
+<script src="./minibank-moneyai.js"></script>
+<script src="./minibank-backup.js"></script>
+<script src="minibank-balancechain-bridge.js"></script>
+<script src="minibank-balancechain-p2p.js"></script>
+
+
+
+
+  <!-- Theme toggle logic (independent from minibank.js) -->
+  <script>
+    (function(){
+      const btn = document.getElementById('btnTheme');
+      if (!btn) return;
+      const KEY = 'miniBankTheme';
+
+      function apply(mode){
+        const root = document.documentElement;
+        root.setAttribute('data-theme', mode);
+        btn.textContent = mode === 'light' ? '🌙' : '☀️';
+      }
+
+      let mode = null;
+      try {
+        mode = localStorage.getItem(KEY);
+      } catch(e) {}
+
+      if (!mode) {
+        const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        mode = prefersLight ? 'light' : 'dark';
+      }
+      apply(mode);
+
+      btn.addEventListener('click', () => {
+        mode = (mode === 'light') ? 'dark' : 'light';
+        try { localStorage.setItem(KEY, mode); } catch(e) {}
+        apply(mode);
+      });
+    })();
+  </script>
+
+  <script>
+    const fxRes = document.getElementById("fxResult");
+    if (fxRes) {
+      const obs = new MutationObserver(() => {
+        if (fxRes.textContent.trim() !== "") {
+          fxRes.style.opacity = 1;
+          fxRes.style.transform = "translateY(0)";
+        }
+      });
+      obs.observe(fxRes, { childList: true, characterData: true, subtree: true });
+    }
+  </script>
+
+  <!-- Report Language Modal -->
+  <section id="reportLangModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <h3>Report language / لغة التقرير</h3>
+      <div class="field">
+        <label>Choose language</label>
+        <label><input type="radio" name="reportLang" value="en"> English</label>
+      </div>
+      <div class="field">
+        <label><input type="radio" name="reportLang" value="ar"> العربية</label>
+      </div>
+      <div class="field">
+        <label><input type="radio" name="reportLang" value="both" checked> English + العربية</label>
+      </div>
+      <div class="actions" style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn secondary" id="btnReportLangCancel">Cancel</button>
+        <button type="button" class="btn primary" id="btnReportLangOk">Generate</button>
+      </div>
+    </div>
+  </section>
+
+<script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+<script>
+(function () {
+  const copyBtn   = document.getElementById('copyIbanBtn');
+  const ibanEl    = document.getElementById('ibanDisplay');
+  const ownerTag  = document.querySelector('.iban-meta .tag-owner');
+  const bankCodeEl= document.querySelector('.iban-bank-code');
+  const qrCanvas  = document.getElementById('ibanQrCanvas');
+
+  // --- 1) Copy IBAN ---
+  if (copyBtn && ibanEl) {
+    copyBtn.addEventListener('click', () => {
+      const text = ibanEl.textContent.trim();
+      navigator.clipboard.writeText(text).then(() => {
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => (copyBtn.textContent = 'Copy'), 1200);
+      }).catch(() => {
+        alert('Unable to copy, please copy manually.');
+      });
+    });
+  }
+
+  // --- 2) Real QR containing all 4 formats ---
+  if (qrCanvas && ibanEl && window.QRious) {
+    const ibanPretty = ibanEl.textContent.trim();           // 1) IBAN منسّق
+    const ibanRaw    = ibanPretty.replace(/\s+/g, '');      // 1) IBAN خام بدون مسافات
+
+    const ownerName  = ownerTag
+      ? ownerTag.textContent.replace(/^Owner:\s*/i, '').trim()
+      : 'MiniBank User';
+
+    const bic        = bankCodeEl
+      ? bankCodeEl.textContent.trim()
+      : 'QNBAQAQA';                                         // تقديراً الآن
+
+    const currency   = 'QAR';
+
+    // 3) EPC / SEPA style text
+    // BCD\n002\n1\nSCT\n<BIC>\n<NAME>\n<IBAN>\n<CUR>\n<AMOUNT>\n<NOTE>
+    const epcLines = [
+      'BCD',
+      '002',
+      '1',
+      'SCT',
+      bic,
+      ownerName,
+      ibanRaw,
+      currency,
+      '0',                   // amount 0 = يحددها المستخدم عند الدفع
+      'MiniBank QR'
+    ];
+    const epcString = epcLines.join('\n');
+
+    // 4) JSON شامل يحتوي كل شيء
+    // 4) Text payload منسق يحتوي كل شيء (1–4) بشكل مقروء
+    const lines = [
+      'MiniBank – IBAN Payment QR',
+      '--------------------------',
+      `Name: ${ownerName}`,
+      `IBAN: ${ibanPretty}`,
+      `IBAN (raw): ${ibanRaw}`,
+      `Bank (BIC): ${bic}`,
+      `Currency: ${currency}`,
+      '',
+      'EPC payload:',
+      epcString
+    ];
+
+    const value = lines.join('\n');
+
+    new QRious({
+      element: qrCanvas,
+      value,
+      size: 160,
+      level: 'M'
+    });
+  }
+})();
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js')
+        .then(function (reg) {
+          console.log('MiniBank SW registered:', reg.scope);
+        })
+        .catch(function (err) {
+          console.error('MiniBank SW registration failed:', err);
+        });
+    });
+  }
+</script>
+
+
+</body>
+</html>

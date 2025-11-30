@@ -1,0 +1,49 @@
+{
+  "id": "/",
+  "name": "MiniBank · BalanceChain Vault",
+  "short_name": "MiniBank",
+  "description": "Family wallet + Money AI on top of BalanceChain: SHE segments, TVM, and smart Rush → Rich coaching.",
+  "lang": "en",
+  "dir": "ltr",
+
+  "start_url": "/index.html?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+
+  "icons": [
+    {
+      "src": "/assets/minibank-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/minibank-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+
+  "shortcuts": [
+    {
+      "name": "Open Dashboard",
+      "short_name": "Dashboard",
+      "url": "/index.html#dashboard"
+    },
+    {
+      "name": "Money AI Insights",
+      "short_name": "Insights",
+      "url": "/index.html#insights"
+    },
+    {
+      "name": "Family Controls",
+      "short_name": "Family",
+      "url": "/index.html#family"
+    }
+  ]
+}
